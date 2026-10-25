@@ -1,0 +1,31 @@
+name: 部署填色游戏到 CloudBase
+
+on:
+  push:
+    branches: [master, feature/kitty-coloring]
+    paths:
+      - 'coloring/**'
+      - '.github/workflows/deploy-coloring.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-coloring
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 部署到 CloudBase 静态托管
+        env:
+          CI: 'true'
+          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+          CLOUDBASE_ENV_ID: ${{ secrets.CLOUDBASE_ENV_ID }}
+        run: ./coloring/deploy.sh

@@ -29,3 +29,15 @@ export CLOUDBASE_ENV_ID=...
 部署后访问：`https://<环境默认域名>/coloring/`
 
 > 图中 Hello Kitty 形象版权归三丽鸥所有，本项目仅供家庭非商业使用。
+
+## 用 GitHub Actions 自动部署
+
+工作流：`.github/workflows/deploy-coloring.yml`。`coloring/` 有改动推送到 `master` 或 `feature/kitty-coloring` 时自动部署，也可以在 Actions 页面手动运行。
+
+在仓库 Settings → Secrets and variables → Actions 中添加：
+
+| Secret | 说明 |
+| --- | --- |
+| `TENCENTCLOUD_SECRET_ID` | CAM 子账号 SecretId |
+| `TENCENTCLOUD_SECRET_KEY` | CAM 子账号 SecretKey |
+| `CLOUDBASE_ENV_ID` | CloudBase 环境 ID |
