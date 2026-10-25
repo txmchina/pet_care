@@ -39,9 +39,12 @@
     .app {
       height: 100%;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto 1fr auto;
       gap: 10px;
-      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      padding-block: 10px calc(12px + env(safe-area-inset-bottom, 0px));
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
       max-width: 1200px;
       margin: 0 auto;
     }
@@ -167,6 +170,7 @@
 
     .bar {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
     }
 
@@ -228,7 +232,13 @@
       .tools { gap: 6px; flex-wrap: nowrap; }
       .icon-btn { min-width: 48px; height: 50px; padding: 0 7px; font-size: 20px; border-radius: 15px; }
       .icon-btn small { font-size: 12px; }
-      .current { width: 44px; height: 50px; border-radius: 15px; flex: 0 0 auto; }
+      .current { width: 36px; height: 50px; border-radius: 15px; flex: 0 0 auto; }
+      .bar .tools .icon-btn { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+      .bar .tools .icon-btn small { white-space: nowrap; overflow: hidden; }
+    }
+
+    @media (max-width: 359px) {
+      .bar .tools .icon-btn small { display: none; }
     }
 
     @media (orientation: landscape) and (min-width: 760px) {
@@ -304,13 +314,31 @@
       padding: 22px;
       text-align: center;
       box-shadow: var(--shadow);
-      max-width: 320px;
+      max-width: 460px;
     }
 
     .dialog p { font-size: 22px; margin: 0 0 18px; font-weight: 700; }
     .dialog .row { display: flex; gap: 12px; justify-content: center; }
     .dialog .icon-btn { font-size: 20px; padding: 0 18px; }
     .dialog .yes { background: var(--accent); color: #fff; }
+    .dialog img {
+      display: block;
+      width: min(78vw, 60vh, 420px);
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      margin: 0 auto 14px;
+      box-shadow: var(--shadow);
+      -webkit-touch-callout: default;
+      user-select: auto;
+      -webkit-user-select: auto;
+    }
+    .dialog .tip { font-size: 16px; color: #8a6470; margin: 0 0 14px; font-weight: 400; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .confetti { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -335,9 +363,19 @@
         <button class="icon-btn" id="undoBtn" aria-label="撤销">↩️<small>撤销</small></button>
         <button class="icon-btn" id="clearBtn" aria-label="重新涂">🧽<small>重来</small></button>
         <button class="icon-btn" id="saveBtn" aria-label="保存图片">📷<small>保存</small></button>
-        <button class="icon-btn" id="nextBtn" aria-label="下一张">➡️<small>下一张</small></button>
+        <button class="icon-btn" id="nextBtn" aria-label="下一张">➡️<small>换图</small></button>
       </div>
     </section>
+  </div>
+
+  <div class="dialog" id="saveDialog">
+    <div class="box">
+      <img id="saveImg" alt="">
+      <p class="tip">手机：长按图片保存到相册<br>电脑：右键图片“另存为”</p>
+      <div class="row">
+        <button class="icon-btn yes" id="saveClose">好的</button>
+      </div>
+    </div>
   </div>
 
   <div class="dialog" id="clearDialog">
@@ -799,10 +837,9 @@
         ctx.fillStyle = '#fff';
         ctx.fillRect(0, 0, 1200, 1200);
         ctx.drawImage(img, 0, 0, 1200, 1200);
-        const a = document.createElement('a');
-        a.download = `Kitty填色-${PICTURES[page].name}.png`;
-        a.href = cv.toDataURL('image/png');
-        a.click();
+        $('saveImg').src = cv.toDataURL('image/png');
+        $('saveImg').alt = `Kitty填色-${PICTURES[page].name}`;
+        $('saveDialog').classList.add('open');
       };
       img.src = url;
     }
@@ -826,6 +863,7 @@
       renderCanvas();
       renderThumbs();
     };
+    $('saveClose').onclick = () => $('saveDialog').classList.remove('open');
     $('saveBtn').onclick = () => { blip(880); savePng(); };
     $('nextBtn').onclick = () => { blip(700); go(page + 1); };
     $('soundBtn').onclick = () => {
